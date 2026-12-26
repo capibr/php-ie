@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Capibr\Ie;
 
 /**
- * Every Brazilian state by its IBGE code.
+ * Todos os estados brasileiros pelo código IBGE.
  *
- * The case name is the UF abbreviation and the value the IBGE code. {@see Ie}
- * takes either form, and echoes the abbreviation back as `meta->uf`.
+ * O nome do caso é a sigla da UF e o valor é o código IBGE. {@see Ie} aceita qualquer
+ * das duas formas e devolve a sigla como `meta->uf`.
  *
  * @api
  */

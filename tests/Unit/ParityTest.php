@@ -8,13 +8,14 @@ use Capibr\Ie\Ie;
 use Capibr\Ie\InvalidStateRuleException;
 
 /*
- * Cross-language parity: spec/ie.json at the repository root is read by this file
- * and by packages/js/ie/tests/parity.test.ts. Add or change cases only in that JSON.
+ * Paridade entre linguagens: spec/ie.json, na raiz do repositório, é lido por este
+ * arquivo, por packages/js/ie/tests/parity.test.ts e pelos testes de paridade de Python
+ * e Java. Inclua ou altere casos só nesse JSON.
  */
 
 /**
- * Walks up from $start to the nearest spec/$file, so the test works from any copy of the
- * package (Infection runs it from a temporary directory).
+ * Sobe a partir de $start até o spec/$file mais próximo, para o teste funcionar em
+ * qualquer cópia do pacote (o Infection o roda a partir de um diretório temporário).
  */
 function ieSpecPath(string $start, string $file): string
 {
@@ -31,8 +32,8 @@ function ieSpecPath(string $start, string $file): string
 }
 
 /**
- * validate() as the spec reads it: an unknown state throws InvalidStateRuleException from
- * the constructor, and its reason and normalized value stand in for the result.
+ * validate() como o spec o lê: um estado desconhecido lança InvalidStateRuleException no
+ * construtor, e o motivo e o valor normalizado dela fazem as vezes do resultado.
  */
 function ieOutcome(string $input, string $state): ValidationResult
 {
@@ -69,8 +70,8 @@ describe('Parity: spec/ie.json, same answers in PHP and TypeScript', function ()
 
     foreach ($spec['cases'] as $i => $case) {
         $verb = $case['valid'] ? 'accepts' : 'rejects';
-        // The case number keeps names unique: Pest drops punctuation, so two inputs
-        // that differ only in separators would otherwise collide.
+        // O número do caso mantém os nomes únicos: o Pest descarta a pontuação, então duas
+        // entradas que só diferem nos separadores colidiriam.
         $name = sprintf('case %d %s %s for %s', $i, $verb, json_encode($case['input'], JSON_THROW_ON_ERROR), $case['state']);
 
         it($name, function () use ($case) {
@@ -88,7 +89,7 @@ describe('Parity: spec/ie.json, same answers in PHP and TypeScript', function ()
             if (!$case['valid']) {
                 expect($result->meta)->toBeNull();
             } elseif (array_key_exists('meta', $case)) {
-                // A field the spec leaves out is expected to be null.
+                // Um campo que o spec omite deve ser null.
                 $expected = $case['meta'] === null ? null : new DocumentMeta(...$case['meta']);
                 expect($result->meta)->toEqual($expected);
             }

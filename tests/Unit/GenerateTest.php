@@ -8,8 +8,8 @@ use Capibr\Ie\InvalidStateRuleException;
 use Capibr\Ie\StateEnum;
 
 /**
- * Makes Random::randomInt() return $draws in order, then fall back to random_int().
- * Returns the [min, max] of every call, in order.
+ * Faz Random::randomInt() devolver $draws em ordem e depois voltar a random_int().
+ * Devolve o [min, max] de cada chamada, em ordem.
  *
  * @param list<int> $draws
  * @return ArrayObject<int, array{int, int}>
@@ -29,7 +29,7 @@ function ieDraws(array $draws): ArrayObject
 }
 
 /**
- * The draws generate() makes for $ie: the length slot, then each digit after the prefix.
+ * Os sorteios que generate() faz para $ie: a posição do tamanho, depois cada dígito após o prefixo.
  *
  * @return list<int>
  */
@@ -66,7 +66,7 @@ describe('Ie::generate()', function () {
     });
 
     it('builds the number from the drawn length and digits', function () {
-        // RO accepts 9 and 14 digits: the second slot is 14.
+        // RO aceita 9 e 14 dígitos: a segunda posição é 14.
         $calls = ieDraws(ieDrawsFor('00000000625213', '', 1));
 
         expect(Ie::generate('RO'))->toBe('00000000625213')
@@ -83,7 +83,7 @@ describe('Ie::generate()', function () {
     });
 
     it('draws again until the number is valid', function () {
-        // First draw: 343173196451 (bad check digit); second: 343173196450.
+        // Primeiro sorteio: 343173196451 (dígito verificador errado); segundo: 343173196450.
         $calls = ieDraws([...ieDrawsFor('343173196451', '', 0), ...ieDrawsFor('343173196450', '', 0)]);
 
         expect(Ie::generate(StateEnum::SP))->toBe('343173196450')

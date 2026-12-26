@@ -8,11 +8,11 @@ use Capibr\Core\Contracts\ReasonCode;
 use Capibr\Core\Exceptions\ValidationException;
 
 /**
- * Thrown by {@see Ie} (constructor and {@see Ie::generate()}) when the state does
- * not name a Brazilian UF. Always carries {@see ReasonCode::UnknownUf}.
+ * Lançada por {@see Ie} (construtor e {@see Ie::generate()}) quando o estado não nomeia
+ * uma UF brasileira. Sempre carrega {@see ReasonCode::UnknownUf}.
  *
- * It extends {@see ValidationException}, so a single `catch` handles it with every
- * other validation error.
+ * Estende {@see ValidationException}, então um só `catch` a trata junto com todos os
+ * outros erros de validação.
  *
  * @api
  */

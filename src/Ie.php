@@ -9,18 +9,18 @@ use Capibr\Core\Contracts\DocumentMeta;
 use Capibr\Core\Contracts\ReasonCode;
 use Capibr\Core\Contracts\ValidationResult;
 use Capibr\Core\Support\Random;
+use Capibr\Core\Support\Uf;
 
 /**
- * Validates Brazilian IE (Inscrição Estadual) numbers, with the rule of each of the
- * 27 states.
+ * Valida números de IE (Inscrição Estadual), com a regra de cada um dos 27 estados.
  *
- * The state picks the rule: the number of digits, the fixed leading digits some states
- * require, and the check digits. A number that fails any of them is
- * {@see ReasonCode::BadCheckDigit}; a state that is not a Brazilian UF throws
- * {@see InvalidStateRuleException} (reason {@see ReasonCode::UnknownUf}).
+ * O estado escolhe a regra: a quantidade de dígitos, os dígitos iniciais fixos que alguns
+ * estados exigem e os dígitos verificadores. Um número que falha em qualquer um deles é
+ * {@see ReasonCode::BadCheckDigit}; um estado que não é UF brasileira lança
+ * {@see InvalidStateRuleException} (motivo {@see ReasonCode::UnknownUf}).
  *
- * Use it as an object (`(new Ie($value, 'SP'))->validate()`, with allow and deny lists)
- * or through the static shortcuts, which mirror the TypeScript helpers:
+ * Use como objeto (`(new Ie($value, 'SP'))->validate()`, com listas de permissão e de bloqueio)
+ * ou pelos atalhos estáticos, que espelham os auxiliares do TypeScript:
  *
  * | PHP                            | TypeScript           |
  * | ------------------------------ | -------------------- |
@@ -37,12 +37,12 @@ final class Ie extends AbstractValidatableDocument
     private readonly StateEnum $uf;
 
     /**
-     * @param string                $value The IE as typed, masked or not (São Paulo's rural
-     *                                     producer IE keeps its leading `P`).
-     * @param StateEnum|int|string  $state The IBGE code (`35`, `StateEnum::SP`, `'35'`) or the
-     *                                     UF abbreviation in any case (`'SP'`, `'sp'`).
+     * @param string                $value A IE como foi digitada, com ou sem máscara (a IE de
+     *                                     produtor rural de São Paulo mantém o `P` inicial).
+     * @param StateEnum|int|string  $state O código IBGE (`35`, `StateEnum::SP`, `'35'`) ou a
+     *                                     sigla da UF em qualquer caixa (`'SP'`, `'sp'`).
      *
-     * @throws InvalidStateRuleException When the state is not a Brazilian UF.
+     * @throws InvalidStateRuleException Quando o estado não é uma UF brasileira.
      */
     public function __construct(string $value, StateEnum|int|string $state)
     {
@@ -52,9 +52,9 @@ final class Ie extends AbstractValidatableDocument
     }
 
     /**
-     * Validates $value as an IE of $state and returns the rich result.
+     * Valida $value como IE de $state e devolve o resultado completo.
      *
-     * @throws InvalidStateRuleException When the state is not a Brazilian UF.
+     * @throws InvalidStateRuleException Quando o estado não é uma UF brasileira.
      */
     public static function validateValue(string $value, StateEnum|int|string $state): ValidationResult
     {
@@ -62,9 +62,9 @@ final class Ie extends AbstractValidatableDocument
     }
 
     /**
-     * True when $value is a valid IE of $state, masked or not.
+     * True quando $value é uma IE válida de $state, com ou sem máscara.
      *
-     * @throws InvalidStateRuleException When the state is not a Brazilian UF.
+     * @throws InvalidStateRuleException Quando o estado não é uma UF brasileira.
      */
     public static function isValidValue(string $value, StateEnum|int|string $state): bool
     {
@@ -72,29 +72,29 @@ final class Ie extends AbstractValidatableDocument
     }
 
     /**
-     * Returns the IE without separators. There is no IE mask yet, so this is the same as
-     * {@see stripValue()}; the state is checked all the same.
+     * Devolve a IE sem separadores. Ainda não há máscara de IE, então é o mesmo que
+     * {@see stripValue()}; o estado é verificado assim mesmo.
      *
-     * @throws InvalidStateRuleException When the state is not a Brazilian UF.
+     * @throws InvalidStateRuleException Quando o estado não é uma UF brasileira.
      */
     public static function formatValue(string $value, StateEnum|int|string $state): string
     {
         return (new self($value, $state))->format();
     }
 
-    /** Removes every character that is not a digit (the state plays no part). */
+    /** Remove todo caractere que não é dígito (o estado não participa). */
     public static function stripValue(string $value): string
     {
         return preg_replace('/\D/', '', $value) ?? '';
     }
 
     /**
-     * Generates a valid IE for the given state, unmasked.
+     * Gera uma IE válida para o estado informado, sem máscara.
      *
-     * Draws numbers of one of the state's lengths, with its fixed leading digits, until one
-     * passes {@see validate()}. Meant for test data, not a hot path.
+     * Sorteia números com um dos tamanhos do estado, com os dígitos iniciais fixos dele, até
+     * um passar em {@see validate()}. Feito para dados de teste, não para um caminho crítico.
      *
-     * @throws InvalidStateRuleException When the state is not a Brazilian UF.
+     * @throws InvalidStateRuleException Quando o estado não é uma UF brasileira.
      */
     public static function generate(StateEnum|int|string $state): string
     {
@@ -127,24 +127,26 @@ final class Ie extends AbstractValidatableDocument
         return $valid ? null : ReasonCode::BadCheckDigit;
     }
 
-    /** The UF is known upfront (it picks the rule), so it is echoed back as metadata. */
+    /** A UF é conhecida de antemão (é ela que escolhe a regra), então volta como metadado. */
     protected function extractMeta(string $normalized): DocumentMeta
     {
         return new DocumentMeta(uf: $this->uf->name);
     }
 
     /**
-     * Resolves a state to its case, or null when it names no Brazilian state.
+     * Resolve um estado para o seu caso do enum, ou null quando não nomeia nenhum estado brasileiro.
      *
-     * An int is read as the IBGE code. A string is trimmed; a string of digits is read as
-     * the IBGE code (`'031'` is MG), anything else as a UF abbreviation in any case.
+     * Um int é lido como código IBGE. Uma string passa por trim(); uma string só de dígitos é
+     * lida como código IBGE (`'031'` é MG) e qualquer outra como sigla de UF, por
+     * {@see Uf::normalize()} (a regra de UF de todos os pacotes).
      */
     private static function resolve(StateEnum|int|string $state): ?StateEnum
     {
         if (is_string($state)) {
             $value = trim($state);
             if (preg_match('/^[0-9]+$/', $value) !== 1) {
-                return self::byName(strtoupper($value));
+                // Uma sigla desconhecida vira '', que não é o nome de nenhum caso do enum.
+                return self::byName(Uf::normalize($state) ?? '');
             }
             $state = intval($value);
         }
