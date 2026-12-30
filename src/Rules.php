@@ -310,13 +310,13 @@ final class Rules
     }
 
     /**
-     * RO: 14 dígitos com um dígito verificador de módulo 11, ou os antigos 9 dígitos, em que o
-     * dígito verificador cobre só os dígitos 4 a 8 e um resultado 10 ou 11 descarta a dezena.
+     * RO: 14 dígitos ou os antigos 9, com um dígito verificador de 11 menos o resto por 11, e um
+     * resultado 10 ou 11 descarta a dezena; nos 9 dígitos, o verificador cobre só os dígitos 4 a 8.
      */
     private static function ro(string $digits): bool
     {
         if (strlen($digits) === 14) {
-            return self::lastMod11($digits, self::cyclic(13, 9));
+            return self::endsWith($digits, self::mod11DropTen(self::weightedSum($digits, self::cyclic(13, 9))));
         }
 
         return self::endsWith($digits, self::mod11DropTen(self::weightedSum(substr($digits, 3), self::descending(5))));
